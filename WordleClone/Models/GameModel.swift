@@ -13,6 +13,7 @@ class GameModel {
     
     init(targetWord: String = "SWIFT") {
         newGame()
+        self.targetWord = targetWord
     }
     
     func contentFor(_ guessIndex: Int, _ letterIndex: Int) -> Letter {
@@ -63,23 +64,21 @@ class GameModel {
             return
         }
         
-        let currentEvaluations = currentGuess.evaluations()
         let targetWord = Array(self.targetWord)
-        let currentWord = currentGuess.enumerated()
         
         // primary: find correct matches. Do this first before looking for duplicate letters.
-        currentWord.forEach { (index, letter) in
+        currentGuess.enumerated().forEach { (index, letter) in
             if targetWord[index] == letter.letter {
                 currentGuess.letters[index].setEvaluation(.correct)
             }
         }
         
         // new target state
-        var unclaimedTargetWord = targetWord.enumerated().filter { currentEvaluations[$0.0] != .correct }
+        var unclaimedTargetWord = targetWord.enumerated().filter { currentGuess.evaluations()[$0.0] != .correct }
         
         // secondary: now if we find unclaimed letters in the remaining unmatched we can confidently mark them as out of place
-        currentWord.forEach { (index, letter) in
-            guard ![.correct, .absent, .misplaced].contains(currentEvaluations[index]) else { return }
+        currentGuess.enumerated().forEach { (index, letter) in
+            guard ![.correct, .absent, .misplaced].contains(letter.evaluation) else { return }
             
             guard let indexToRemove = unclaimedTargetWord.firstIndex(where: {$0.1 == letter.letter}) else {
                 currentGuess.letters[index].setEvaluation(.absent)
@@ -92,9 +91,8 @@ class GameModel {
         }
         
         currentGuess.enumerated().forEach { index, letter in
-            let currentEvaluation = currentGuess.letters[index].evaluation
-            if let keyboardColor = keyboardColors[letter.letter], keyboardColor < currentEvaluation {
-                keyboardColors[letter.letter] = currentEvaluation
+            if let keyboardColor = keyboardColors[letter.letter], keyboardColor < letter.evaluation {
+                keyboardColors[letter.letter] = letter.evaluation
             }
         }
         
