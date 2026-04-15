@@ -62,7 +62,7 @@ struct KeyboardView: View {
     
     private func color(for letter: Character) -> Color {
         guard let state = game.keyboardColors[letter] else { return LetterState.empty.color() }
-        if state == .correct || state == .misplaced {
+        if state == .correct || state == .misplaced || state == .absent {
             return state.color()
         }
         
